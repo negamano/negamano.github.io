@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VCR-X &amp; VCR-X5 | Değişken Sıkıştırma Oranlı Motor ve Yanma Kontrolü Merkezi</title>
+    <!-- Harici Stil / Yazı Tipi Katmanı (CSS) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           CUSTOM CSS MİMARİSİ: DEĞİŞKENLER, ANİMASYONLAR, KAYDIRICILAR VE TEMA
+           ===================================================================== */
+        :root {
+            --bg-void: #05080f;
+            --bg-panel: rgba(15, 23, 42, 0.88);
+            --bg-card: rgba(15, 23, 42, 0.94);
+            --border-slate: rgba(51, 65, 85, 0.72);
+            --accent-sky: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        /* Açık Tema Seçeneği (JavaScript ile toggleTheme() üzerinden tetiklenir) */
+        body.light-theme {
+            --bg-void: #f1f5f9;
+            --bg-panel: rgba(255, 255, 255, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.98);
+            --border-slate: rgba(203, 213, 225, 0.95);
+            --accent-sky: #0284c7;
+            --accent-emerald: #059669;
+            --accent-amber: #d97706;
+            --accent-rose: #e11d48;
+            --text-primary: #0f172a;
+            --text-muted: #475569;
+        }
+
+        body.light-theme .text-white { color: #0f172a !important; }
+        body.light-theme .text-slate-100,
+        body.light-theme .text-slate-200,
+        body.light-theme .text-slate-300 { color: #1e293b !important; }
+        body.light-theme .text-slate-400,
+        body.light-theme .text-slate-500 { color: #475569 !important; }
+        body.light-theme .bg-slate-950,
+        body.light-theme .bg-slate-950\/90,
+        body.light-theme .bg-slate-950\/95,
+        body.light-theme .bg-slate-950\/85 { background-color: rgba(248, 250, 252, 0.95) !important; }
+        body.light-theme .bg-slate-900,
+        body.light-theme .bg-slate-900\/90,
+        body.light-theme .bg-slate-900\/80 { background-color: rgba(241, 245, 249, 0.95) !important; }
+        body.light-theme .bg-slate-800,
+        body.light-theme .bg-slate-800\/90 { background-color: #e2e8f0 !important; color: #0f172a !important; }
+        body.light-theme .border-slate-800,
+        body.light-theme .border-slate-800\/90,
+        body.light-theme .border-slate-800\/80,
+        body.light-theme .border-slate-700 { border-color: #cbd5e1 !important; }
+        body.light-theme .cad-grid {
+            background-image:
+                linear-gradient(to right, rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* CAD Teknik Izgara Arka Planı */
+        .cad-grid {
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Cam Efektli Mühendislik Kartları */
+        .panel-glass {
+            background: var(--bg-panel);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-slate);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Sekme Geçiş Animasyonu */
+        .tab-panel {
+            animation: panelFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes panelFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Canlı Durum Noktası Nabız Efekti */
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+        .live-dot {
+            animation: livePulse 1.8s infinite ease-in-out;
+        }
+
+        /* Özel Range Slider Stilleri */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 7px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+            border: 1px solid rgba(100, 116, 139, 0.35);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: var(--accent-sky);
+            margin-top: -6.5px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+            border: 2px solid #0f172a;
+            transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.16);
+            background: #7dd3fc;
+            box-shadow: 0 0 16px rgba(125, 211, 252, 0.85);
+        }
+        input[type=range]:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        input[type=range]:disabled::-webkit-slider-thumb {
+            background: #64748b;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Sekme Butonu Aktif Durumu */
+        .nav-tab.active {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+            color: #05080f !important;
+            font-weight: 700;
+            box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+        }
+
+        /* Zihin Haritası Kartları */
+        .mindmap-node {
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .mindmap-node:hover {
+            border-color: var(--accent-sky);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Bildirim Toast */
+        #toastBanner {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #0f172a !important; }
+            .panel-glass { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Bildirim Toast Katmanı -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-mono-tech text-xs font-bold shadow-lg flex items-center gap-2">
+        <span>✓</span>
+        <span id="toastMessage">Panoya kopyalandı</span>
+    </div>
+
+    <!-- Üst Başlık ve Ana Sekme Menüsü (HTML5 Semantic Header & Nav) -->
+    <header class="border-b border-slate-800/90 bg-slate-950/95 sticky top-0 z-40 no-print">
+        <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-sky-400 font-mono-tech font-extrabold text-sm tracking-tight">
+                        VCR-X
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+                                VCR-X &amp; VCR-X5: Değişken Sıkıştırma Oranlı Motor ve Yanma Kontrolü Merkezi
+                            </h1>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono-tech px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+                                HTML5 + CSS3 + ES6 JS
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Monohead Kinematik Simülasyonu • 1.6L 5-Silindir Oversquare (ITB + VIS + VVL + M4 GTS Su Enjeksiyonu) • HCCI &amp; CA50 Literatür Verileri • Zihin Haritası
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tema & Telemetri Dışa Aktarma Butonları -->
+                <div class="flex items-center gap-1.5 xl:hidden">
+                    <button id="btnThemeMobile" onclick="toggleTheme()" title="Koyu / Açık Tema" class="px-2.5 py-1.5 rounded-lg text-xs font-mono-tech bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        ☀/☾
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ana Görünüm Sekmeleri + Masaüstü Yardımcı Araçlar -->
+            <div class="flex flex-wrap items-center gap-2">
+                <nav aria-label="Ana Bölümler" class="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+                    <button id="tab-sim" onclick="switchTab('sim')" class="nav-tab active px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 transition">
+                        1. Canlı Simülasyon &amp; Dyno
+                    </button>
+                    <button id="tab-research" onclick="switchTab('research')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 transition">
+                        2. Araştırma, Kinematik &amp; Yol Haritası
+                    </button>
+                    <button id="tab-hcci" onclick="switchTab('hcci')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 transition">
+                        3. HCCI, CA50 &amp; Zihin Haritası
+                    </button>
+                    <button id="tab-prompts" onclick="switchTab('prompts')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 transition">
+                        4. Firefly, Görsel &amp; Not Defteri Promptları
+                    </button>
+                </nav>
+
+                <div class="hidden xl:flex items-center gap-1.5">
+                    <button onclick="exportTelemetryJSON()" title="Mevcut Simülasyon Noktasını JSON Olarak İndir" class="px-2.5 py-2 rounded-xl text-xs font-mono-tech bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition">
+                        JSON İndir
+                    </button>
+                    <button id="btnThemeDesktop" onclick="toggleTheme()" title="Koyu / Açık Tema" class="px-2.5 py-2 rounded-xl text-xs font-mono-tech bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 transition">
+                        ☾ Koyu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SEKME 1: CANLI SİMÜLASYON & DİNAMOMETRE                               -->
+    <!-- ===================================================================== -->
+    <section id="view-sim" class="tab-panel flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-5 space-y-4">
+
+        <!-- Üst Konfigürasyon ve Senaryo Hızlı Seçim Bandı -->
+        <div class="panel-glass rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-400 mr-1">Mimari Seçimi:</span>
+                <button id="btnMode1Cyl" onclick="setEngineConfig('1cyl')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow transition">
+                    1-Silindir Prototip (400 cc | ECU'suz)
+                </button>
+                <button id="btnMode5Cyl" onclick="setEngineConfig('5cyl')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-300 hover:text-white border border-slate-700 transition">
+                    1.6L 5-Silindir Oversquare (ITB + VVL + 9000 RPM)
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-400 mr-1">Hazır Senaryolar:</span>
+                <button onclick="applyPreset('idle_low')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+                    Düşük Yük / Verim (14.5:1)
+                </button>
+                <button onclick="applyPreset('k20_rival')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition">
+                    95 RON Darboğaz (8500 RPM)
+                </button>
+                <button onclick="applyPreset('peak_250hp')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/30 transition">
+                    9000 RPM + Su Enjeksiyonu (~250 HP)
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Sol Kolon: CAD Motor Kesit Animasyonu (7 Kolon) -->
+            <div class="xl:col-span-7 flex flex-col gap-4">
+                <div class="panel-glass rounded-2xl p-3 sm:p-4 flex flex-col flex-1 cad-grid">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 z-10">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="cycleBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                                1. EMME ZAMANI
+                            </span>
+                            <span id="configSpecBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono-tech bg-slate-800/90 text-slate-300 border border-slate-700">
+                                78.0 × 83.6 mm | 400 cc Tek Silindir | ECU'suz
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button id="btnPlayPause" onclick="togglePlay()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                                <span id="playIcon">❚❚</span> <span id="playText">Duraklat</span>
+                            </button>
+                            <button id="btnSlowMo" onclick="toggleSlowMo()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
+                                Ağır Çekim: AÇIK
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="canvasContainer" class="relative w-full flex-1 min-h-[420px] sm:min-h-[490px] rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b12]">
+                        <canvas id="engineCanvas" class="block w-full h-full"></canvas>
+
+                        <!-- Sol Alt Lejant -->
+                        <div class="absolute bottom-3 left-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 rounded-xl p-2.5 text-[11px] space-y-1 pointer-events-none">
+                            <div class="font-semibold text-slate-300 mb-1">Mekanik Kesit Göstergesi</div>
+                            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> <span class="text-slate-400">Mafsal Ekseni (O) &amp; DLC Pim</span></div>
+                            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> <span class="text-slate-400">Çok Katmanlı Çelik Körük</span></div>
+                            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> <span class="text-slate-400">Pasif Hidro-Mekanik Regülatör</span></div>
+                            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> <span class="text-slate-400">M4 GTS Su Enjeksiyonu Sisi</span></div>
+                        </div>
+
+                        <!-- Sağ Üst Sıkıştırma ve Eğim Göstergesi -->
+                        <div class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 rounded-xl p-3 text-right pointer-events-none">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Sıkıştırma Oranı (ε)</div>
+                            <div id="overlayCR" class="text-2xl font-mono-tech font-bold text-sky-400">13.8 : 1</div>
+                            <div id="overlayTilt" class="text-xs font-mono-tech text-amber-400 mt-0.5">Eğim Açısı (θ): 0.42°</div>
+                        </div>
+                    </div>
+
+                    <div id="physicsInsight" class="mt-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+                        <strong class="text-sky-400">Sistem Durumu:</strong> Düşük yükte pasif hidro-mekanik yay regülatörü monohead bloğunu dik konuma yakın tutarak yüksek termik verim (13.8:1) sağlar. Gaz açıldıkça silindir içi tepe basıncı artar ve regülatör ECU olmadan mekanik olarak bloğu yatırarak vuruntuyu önler.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kolon: Kontroller, Telemetri ve Canlı Dyno (5 Kolon) -->
+            <div class="xl:col-span-5 flex flex-col gap-4">
+                <div class="panel-glass rounded-2xl p-4 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span> Çalışma Parametreleri &amp; Kontroller
+                        </h2>
+                        <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            YAKIT: 95 RON POMPA BENZİNİ
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="rpmSlider" class="text-xs font-medium text-slate-300">Motor Devri</label>
+                                <span id="rpmValue" class="text-sm font-mono-tech font-bold text-sky-400">2500 RPM</span>
+                            </div>
+                            <input id="rpmSlider" type="range" min="1000" max="8000" step="100" value="2500" class="w-full">
+                            <div class="flex justify-between text-[10px] font-mono-tech text-slate-500 mt-1">
+                                <span>1.000</span>
+                                <span id="rpmMidLabel">4.000</span>
+                                <span id="rpmMaxLabel">8.000</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="loadSlider" class="text-xs font-medium text-slate-300">Gaz Kelebeği / Yük</label>
+                                <span id="loadValue" class="text-sm font-mono-tech font-bold text-emerald-400">%35</span>
+                            </div>
+                            <input id="loadSlider" type="range" min="0" max="100" step="1" value="35" class="w-full">
+                            <div class="flex justify-between text-[10px] font-mono-tech text-slate-500 mt-1">
+                                <span>Rölanti (%0)</span>
+                                <span>Orta (%50)</span>
+                                <span>Tam Gaz (%100)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-slate-300">Sıkıştırma Kontrol Mekanizması:</span>
+                            <div class="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+                                <button id="btnPassiveMode" onclick="setControlMode('passive')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500 text-slate-950 transition">
+                                    Pasif Hidro-Mekanik (ECU'suz)
+                                </button>
+                                <button id="btnManualMode" onclick="setControlMode('manual')" class="px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition">
+                                    Manuel Eksantrik Ayar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="crSlider" class="text-xs text-slate-400">Hedef Sıkıştırma Oranı (ε)</label>
+                                <span id="crSliderLabel" class="text-xs font-mono-tech text-emerald-400">Otomatik Regülasyon Aktif</span>
+                            </div>
+                            <input id="crSlider" type="range" min="8.0" max="15.0" step="0.1" value="13.8" disabled class="w-full">
+                            <div class="flex justify-between text-[10px] font-mono-tech text-slate-500 mt-1">
+                                <span>8.0:1 (Maks. Eğim 3.5°)</span>
+                                <span>11.5:1</span>
+                                <span>15.0:1 (Dik Blok 0.0°)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-semibold text-white">M4 GTS Su Enjeksiyonu</div>
+                                <div class="text-[11px] text-slate-400">95 RON vuruntu direnci artırıcı</div>
+                            </div>
+                            <button id="btnWaterInj" onclick="toggleWaterInjection()" class="px-3 py-1.5 rounded-lg text-xs font-mono-tech font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">
+                                KAPALI
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-semibold text-white">VVL &amp; Değişken Runner</div>
+                                <div class="text-[11px] text-slate-400">5.500 RPM'de kısa runner + yüksek lift</div>
+                            </div>
+                            <span id="vvlStatusBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                                UZUN / DÜŞÜK
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Telemetri Kartları -->
+                <div class="panel-glass rounded-2xl p-4 space-y-3">
+                    <h2 class="text-sm font-semibold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Canlı Termodinamik &amp; Mekanik Telemetri
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase">Anlık Güç</div>
+                            <div id="metricHP" class="text-lg font-mono-tech font-bold text-white mt-0.5">18.4 HP</div>
+                            <div id="metricHPLiter" class="text-[10px] font-mono-tech text-sky-400">46.0 HP/L</div>
+                        </div>
+
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase">Anlık Tork</div>
+                            <div id="metricNm" class="text-lg font-mono-tech font-bold text-white mt-0.5">52.3 Nm</div>
+                            <div id="metricBMEP" class="text-[10px] font-mono-tech text-emerald-400">BMEP: 16.4 bar</div>
+                        </div>
+
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase">Ort. Piston Hızı</div>
+                            <div id="metricPistonSpeed" class="text-lg font-mono-tech font-bold text-white mt-0.5">7.0 m/s</div>
+                            <div id="metricPistonLimit" class="text-[10px] font-mono-tech text-slate-400">Güvenli Mekanik Hız</div>
+                        </div>
+
+                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase">Tepe Yanma Isısı</div>
+                            <div id="metricTemp" class="text-lg font-mono-tech font-bold text-amber-300 mt-0.5">1840 °C</div>
+                            <div id="metricPinLoad" class="text-[10px] font-mono-tech text-slate-400">Mafsal: 14.2 kN</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="font-medium text-slate-300">95 Oktan Vuruntu (Detonasyon) Riski</span>
+                            <span id="knockStatusText" class="font-mono-tech font-bold text-emerald-400">GÜVENLİ (%18)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                            <div id="knockBar" class="h-full rounded-full bg-emerald-500 transition-all duration-200" style="width: 18%;"></div>
+                        </div>
+                        <p id="knockHint" class="text-[11px] text-slate-400 mt-1.5">
+                            Mevcut sıkıştırma oranı ve silindir sıcaklığı 95 RON benzin için güvenli yanma sınırında.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Dinamometre Grafiği -->
+                <div class="panel-glass rounded-2xl p-4 flex-1 flex flex-col min-h-[205px]">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Canlı Dinamometre Eğrisi (Tam Gaz Projeksiyonu)</h2>
+                        <div class="flex items-center gap-3 text-[11px] font-mono-tech">
+                            <span class="flex items-center gap-1 text-sky-400"><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span> Güç (HP)</span>
+                            <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span> Tork (Nm)</span>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 w-full min-h-[145px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="dynoCanvas" class="block w-full h-full"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKME 2: ARAŞTIRMA ÇERÇEVESİ, KİNEMATİK, YAKIT DARBOĞAZI & YOL HARİTASI -->
+    <!-- ===================================================================== -->
+    <section id="view-research" class="tab-panel hidden flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-5 space-y-5">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Bilimsel Araştırma Problemi ve Hipotez -->
+            <div class="lg:col-span-7 panel-glass rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-white">Bilimsel Araştırma Çerçevesi (VCR-X Faz-1 Prototip)</h2>
+                    <span class="text-xs font-mono-tech text-sky-400">Tarih: 11 Aralık 2026</span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+                    <div class="text-[11px] font-mono-tech uppercase text-sky-400 mb-1">Ana Araştırma Problemi</div>
+                    <p class="text-sm text-slate-100 leading-relaxed">
+                        “Eğilebilir üst silindir bloğu (monohead) kinematiği temel alınarak; topoloji optimizasyonu ile hafifletilmiş tek silindirli dört zamanlı bir prototipte, elektronik kontrol ünitesi (ECU) kullanmayan pasif mekanik/hidro-mekanik bir ayarlama mekanizması ile farklı yakıtlar ve yük koşulları altında sıkıştırma oranı güvenilir, tekrarlanabilir ve kontrollü biçimde değiştirilebilir mi?”
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Temel Araştırma Soruları</div>
+                    <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                        <li class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800"><strong class="text-sky-400">1. Kinematik ve Geometri:</strong> Mafsal ekseninin konumu ve monohead eğim açısı (θ), ölü hacmi (V<sub>c</sub>) ve biyel-krank yan kuvvetlerini nasıl etkiler?</li>
+                        <li class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800"><strong class="text-sky-400">2. Çalışma Aralığı:</strong> Elektronik kontrol olmadan tasarlanan pasif mekanik ayar mekanizması ile hangi sıkıştırma oranı aralığı (hedef 8.0:1 – 15.0:1) güvenli biçimde elde edilebilir?</li>
+                        <li class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800"><strong class="text-sky-400">3. Sızdırmazlık ve Dayanım:</strong> Üst bloğun farklı eğim açılarında yanma gazı kaçağı ve karter yağı sızdırmazlığı yüksek sıcaklık ve basınç altında korunabilir mi?</li>
+                        <li class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800"><strong class="text-sky-400">4. Triboloji ve Kuvvet Analizi:</strong> Yanma tepe basıncının mafsal pimine ve ayar mekanizmasına ilettiği reaksiyon kuvvetleri ile sürtünme kayıpları eğim açısına bağlı olarak nasıl değişir?</li>
+                        <li class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800"><strong class="text-sky-400">5. Pasif Kontrol ve Tekrarlanabilirlik:</strong> Silindir içi basınç veya emme manifoldu vakumu/basıncı gibi fiziksel geri beslemeler kullanılarak ECU olmadan tekrarlanabilir sıkıştırma oranı regülasyonu sağlanabilir mi?</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                    <div class="text-[11px] font-mono-tech uppercase text-emerald-400 mb-1">Bilimsel Hipotez</div>
+                    <p class="text-xs text-slate-200 leading-relaxed">
+                        “Mafsal geometrisi ve kuvvet dengesi optimize edilmiş pasif hidro-mekanik bir ayarlama mekanizması ile modern çok katmanlı metal körük sızdırmazlık elemanları kullanılarak, VCR-X tek silindirli prototipinde elektronik kontrol ünitesi olmadan güvenilir, tekrarlanabilir ve vuruntuya dirençli değişken sıkıştırma oranı elde edilebilir.”
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kinematik Formül, Yakıt Darboğazı & M4 GTS Su Enjeksiyonu -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <div class="panel-glass rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Kinematik ve Sıkıştırma Oranı Formülü</h3>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono-tech text-xs text-sky-300 overflow-x-auto">
+                        ε(θ) = [ V<sub>d</sub>(θ) + V<sub>c</sub>(θ) ] / V<sub>c</sub>(θ) = 1 + [ V<sub>d</sub>(θ) / ( V<sub>c,0</sub> + Δh(θ) × A<sub>piston</sub> ) ]
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        <strong>V<sub>c,0</sub></strong> en dik (θ = 0°) konumdaki ölü hacmi, <strong>Δh(θ)</strong> ise θ eğim açısına bağlı ek strok üstü boşluğu gösterir. θ açısının <strong>0.0° – 3.5°</strong> aralığında değişimi sıkıştırma oranını <strong>15.0:1</strong> seviyesinden <strong>8.0:1</strong> seviyesine kadar kontrol eder. Mafsal ekseninin (O) krank merkezine yakın tutulması biyel yan kuvvetlerini minimize eder.
+                    </p>
+                </div>
+
+                <div class="panel-glass rounded-2xl p-5 space-y-3 flex-1">
+                    <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">95 Oktan Darboğazı &amp; M4 GTS Su Enjeksiyonu</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        <strong>1.6L 5-Silindir Oversquare (76.0 × 70.5 mm, 9.000 RPM)</strong> mimaride ITB, değişken runner ve VVL birleştiğinde sistem o kadar verimli nefes alır ki sınır <strong>95 RON benzin</strong> olur. Yüksek hacimsel doluluk orta/üst devirde vuruntu riski doğurur.
+                    </p>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        <strong>BMW M4 GTS tarzı su enjeksiyonu</strong>, yüksek buharlaşma gizli ısısı sayesinde emme havası ve yanma odası tepe sıcaklığını <strong>140–170 °C</strong> düşürerek 95 oktanla <strong>12.0:1–13.0:1</strong> sıkıştırmada <strong>~240–255 HP</strong> bandını korur. 5 ayrı ITB ve değişen runner nedeniyle enjektörler gaz kelebeği sonrasında, silindir kapağı giriş portuna yakın konumlandırılmalıdır.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Karşılaştırma ve Performans Projeksiyon Tabloları -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="panel-glass rounded-2xl p-5 overflow-x-auto">
+                <h3 class="text-sm font-bold text-white mb-3">Klasik Monohead ile Özgün VCR-X Mimarisi Karşılaştırması</h3>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-700 text-slate-400 font-mono-tech">
+                            <th class="py-2 pr-3">Kriter</th>
+                            <th class="py-2 px-3">Klasik Monohead</th>
+                            <th class="py-2 px-3 text-sky-400">Özgün VCR-X (2026)</th>
+                            <th class="py-2 pl-3 text-emerald-400">Kazanım</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/80 text-slate-300">
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">Silindir Yapısı</td>
+                            <td class="py-2.5 px-3">5 Silindir (1.598 cc)</td>
+                            <td class="py-2.5 px-3">400 cc 1-Silindir &amp; 1.6L 5-Silindir Oversquare</td>
+                            <td class="py-2.5 pl-3">Modüler test + 9000 RPM</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">Kontrol</td>
+                            <td class="py-2.5 px-3">ECU + Elektro-hidrolik</td>
+                            <td class="py-2.5 px-3">ECU'suz Pasif Hidro-Mekanik / Eksantrik</td>
+                            <td class="py-2.5 pl-3">Yazılımsız mekanik tepki</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">Blok İmalatı</td>
+                            <td class="py-2.5 px-3">Döküm &amp; talaşlı</td>
+                            <td class="py-2.5 px-3">Topoloji Opt. + DMLS / CNC Al-7075</td>
+                            <td class="py-2.5 pl-3">%25–35 daha az kütle</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">Sızdırmazlık</td>
+                            <td class="py-2.5 px-3">Tek kat kauçuk körük</td>
+                            <td class="py-2.5 px-3">Çok katlı Çelik Körük + FFKM</td>
+                            <td class="py-2.5 pl-3">250 °C+ ısı dayanımı</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">Triboloji</td>
+                            <td class="py-2.5 px-3">Standart burç</td>
+                            <td class="py-2.5 px-3">DLC kaplı pim + iğneli rulman</td>
+                            <td class="py-2.5 pl-3">%15–20 sürtünme azalımı</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">Yakıt</td>
+                            <td class="py-2.5 px-3">Yüksek oktan + 2.8 bar</td>
+                            <td class="py-2.5 px-3">H<sub>2</sub> / e-Yakıt veya 95 RON + Su Enj.</td>
+                            <td class="py-2.5 pl-3">Pompa benziniyle verim</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-glass rounded-2xl p-5 overflow-x-auto">
+                <h3 class="text-sm font-bold text-white mb-3">Konfigürasyon Performans Projeksiyonu</h3>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-700 text-slate-400 font-mono-tech">
+                            <th class="py-2 pr-3">Konfigürasyon</th>
+                            <th class="py-2 px-3">Devir / Yakıt</th>
+                            <th class="py-2 px-3">CR (ε)</th>
+                            <th class="py-2 pl-3 text-sky-400">Güç &amp; Tork</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/80 text-slate-300">
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">1. Tek Silindir (400 cc, 78×83.6 mm)</td>
+                            <td class="py-2.5 px-3">8.000 RPM • 95 RON / H<sub>2</sub></td>
+                            <td class="py-2.5 px-3 font-mono-tech">8.5:1 – 15.0:1</td>
+                            <td class="py-2.5 pl-3 font-mono-tech text-sky-300">42–48 HP / 46–52 Nm</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">2. 1.6L 5-Silindir Atmosferik (ITB+VIS)</td>
+                            <td class="py-2.5 px-3">8.000 RPM • 95 RON</td>
+                            <td class="py-2.5 px-3 font-mono-tech">12.5:1 – 14.5:1</td>
+                            <td class="py-2.5 pl-3 font-mono-tech text-sky-300">185–215 HP / 170–195 Nm</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">3. 1.6L 5-Silindir Oversquare (76×70.5, ITB+VIS+VVL)</td>
+                            <td class="py-2.5 px-3">9.000 RPM • 95 RON + Su Enj.</td>
+                            <td class="py-2.5 px-3 font-mono-tech">11.8:1 – 14.8:1</td>
+                            <td class="py-2.5 pl-3 font-mono-tech text-emerald-300">240–255 HP / 195–210 Nm</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 pr-3 font-medium text-white">4. 1.6L 5-Silindir Turbolu (1.8–2.1 bar Boost)</td>
+                            <td class="py-2.5 px-3">8.000 RPM • 95 RON</td>
+                            <td class="py-2.5 px-3 font-mono-tech">8.5:1 – 13.5:1</td>
+                            <td class="py-2.5 pl-3 font-mono-tech text-amber-300">410–450 HP / 430–470 Nm</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 14 Haftalık Uygulama Yol Haritası ve Riskler -->
+        <div class="panel-glass rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">14 Haftalık Uygulama Yol Haritası &amp; Kritik Mühendislik Riskleri</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+                    <div class="font-mono-tech text-sky-400 font-bold">FAZ 1 (1–3. Hafta) • KINEMATİK &amp; CAD</div>
+                    <p class="text-slate-300">Baz alt karter seçimi, mafsal ekseni (O) optimizasyonu, biyel yan kuvveti ve pasif/eksantrik regülatör CAD modeli.</p>
+                    <div class="text-[11px] text-emerald-400 font-mono-tech">Hedef: 8.0:1–15.0:1 doğrulama</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+                    <div class="font-mono-tech text-sky-400 font-bold">FAZ 2 (4–6. Hafta) • FEA &amp; 1D CFD</div>
+                    <p class="text-slate-300">Monohead topoloji optimizasyonu, 90 bar tepe basınçta mafsal pimi gerilme (FEA) ve 1D gaz dinamiği simülasyonu.</p>
+                    <div class="text-[11px] text-emerald-400 font-mono-tech">Hedef: SF &gt; 2.5, sapma &lt; 0.02 mm</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+                    <div class="font-mono-tech text-sky-400 font-bold">FAZ 3 (7–10. Hafta) • İMALAT</div>
+                    <p class="text-slate-300">CNC Al-7075 / DMLS monohead, DLC kaplı pim, çok katmanlı hidroform çelik körük ve pasif regülatör montajı.</p>
+                    <div class="text-[11px] text-emerald-400 font-mono-tech">Hedef: Statik 20 bar sızdırmazlık</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+                    <div class="font-mono-tech text-sky-400 font-bold">FAZ 4 (11–14. Hafta) • DİNAMOMETRE</div>
+                    <p class="text-slate-300">Sürtünme testleri, 95 RON + su enjeksiyonu yük/devir taramaları ve tekrarlanabilirlik ölçümü.</p>
+                    <div class="text-[11px] text-emerald-400 font-mono-tech">Hedef: Sapma &lt; %1.5, BSFC haritası</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1">
+                <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                    <strong class="text-rose-300">Mafsal Pimi Darbe &amp; Aşınma:</strong> Çift taraflı yataklama (double-shear clevis), DLC kaplama ve ön yüklemeli iğneli rulman ile önlenir.
+                </div>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                    <strong class="text-amber-300">Körük Yorulma Çatlağı:</strong> Eğimi 0°–3.5° ile sınırlayan mafsal kolu ve iç yüzeyi PTFE kaplı çok katmanlı çelik körük kullanılır.
+                </div>
+                <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+                    <strong class="text-indigo-300">Regülatör Histerezisi:</strong> Yay katsayısı (k) ile hidrolik sönümleme orifisi dinamik olarak eşleştirilir.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKME 3: HCCI, CA50 LİTERATÜR VERİLERİ & ZİHİN HARİTASI              -->
+    <!-- ===================================================================== -->
+    <section id="view-hcci" class="tab-panel hidden flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-5 space-y-5">
+
+        <div class="panel-glass rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white">Çok Silindirli HCCI Motorlarda VCR, Hızlı Termal Yönetim (FTM) ve CA50 Kontrolü</h2>
+                    <p class="text-xs text-slate-400">1598 cm³ 5-silindir (68 × 88 mm, pent roof monohead) deneysel araştırma verileri ve uzatılmış Zeldovich mekanizması</p>
+                </div>
+                <span class="text-[11px] font-mono-tech px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                    REFERANS LİTERATÜR VERİLERİ
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] font-mono-tech text-sky-400 uppercase">Zaman Sabitleri (2000 RPM)</div>
+                    <div class="text-sm font-bold text-white mt-1">VCR: 3 döngü (180 ms)</div>
+                    <div class="text-xs text-slate-300 mt-0.5">PID CA50: 14 döngü (0.84 s)</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">CA50 referansı 1° ATDC'den 9° ATDC'ye çekildiğinde CR 16.6 → 15.4 iner; COV<sub>IMEP</sub> %2.5'ten %14'e çıkar.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] font-mono-tech text-amber-400 uppercase">NO<sub>x</sub> &amp; CO Emisyon Sınırları</div>
+                    <div class="text-sm font-bold text-white mt-1">NO<sub>x</sub> Eşiği: 1800–1900 K</div>
+                    <div class="text-xs text-slate-300 mt-0.5">1.7 bar BMEP (+25°C): -80 g/kWh CO</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Düşük yükte (&lt;2 bar BMEP) yüksek emme ısısı CO'yu düşürür; yüksek yükte soğuk emme + yüksek CR NO<sub>x</sub>'u sınırlar.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] font-mono-tech text-emerald-400 uppercase">EC2000 Sürüş Döngüsü</div>
+                    <div class="text-sm font-bold text-white mt-1">Ölçekli (3.0L): %16 Tasarruf</div>
+                    <div class="text-xs text-slate-300 mt-0.5">Düşük Sürtünme Hedefi: 5.8 L/100km</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Ölçeklenmemiş geçiş testinde 6.8 L/100km; düşük sürtünmeli HCCI-SI simülasyonunda ek %15 iyileşme ile 5.8 L/100km.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] font-mono-tech text-purple-400 uppercase">Veri Toplama &amp; Kontrol</div>
+                    <div class="text-sm font-bold text-white mt-1">5 örnek / CAD (DAP 5400a)</div>
+                    <div class="text-xs text-slate-300 mt-0.5">PID • LQG • FTM6 Dengeleme</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Silindir içi piezoelektrik basınç verisinden CA50 hesabı; FTM6 ve λ ile silindirler arası dengeleme.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-5 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-xs">
+                    <div class="font-semibold text-amber-300">Uzatılmış Zeldovich Termal NO<sub>x</sub> Kinetiği</div>
+                    <div class="p-2.5 rounded-lg bg-slate-900 font-mono-tech text-sky-300 overflow-x-auto">
+                        d[NO]/dt = (6×10¹⁶ / √T) · exp(-69090 / T) · [O₂]<sub>e</sub>¹/² · [N₂]<sub>e</sub>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">
+                        HCCI yanmada (λ = 2–5) homojen fakir karışım sayesinde is/PM oluşumu engellenir ve yanma sıcaklığı düşük tutularak NO<sub>x</sub> bastırılır; ancak 1800–1900 K üzerinde sıcaklık arttıkça NO<sub>x</sub> hızla yükselir.
+                    </p>
+                    <div class="pt-1 text-[11px] text-slate-400 space-y-1">
+                        <div><strong>Subap Zamanlamaları (0.15 mm kalkma):</strong> Egzoz 45° BBDC açılış / 7° ATDC kapanış; Emme 7° BTDC açılış / 34–49° ABDC kapanış.</div>
+                        <div><strong>Kontrolörler:</strong> PID kaskad, LQG (Girdiler: CR<sub>ref</sub>, Yakıt Isısı, Devir; Çıktı: Kelebek), MISO durum geri besleme.</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 overflow-x-auto p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                    <div class="text-xs font-semibold text-white mb-2.5">Donanım Evreleri (Evre 1 – Evre 6)</div>
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400 font-mono-tech">
+                                <th class="py-1.5 pr-2">Evre</th>
+                                <th class="py-1.5 px-2">Sıkıştırma (CR)</th>
+                                <th class="py-1.5 px-2">Termal Yönetim (FTM)</th>
+                                <th class="py-1.5 pl-2">Subap &amp; Ateşleme</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-slate-300">
+                            <tr><td class="py-1.5 pr-2 font-mono-tech text-sky-400">Evre 1</td><td class="py-1.5 px-2">9:1 – 17:1</td><td class="py-1.5 px-2">11 kW Elektrikli Isıtıcı</td><td class="py-1.5 pl-2">Standart SI kam, mekanik süperşarj</td></tr>
+                            <tr><td class="py-1.5 pr-2 font-mono-tech text-sky-400">Evre 2</td><td class="py-1.5 px-2">21:1'e kadar</td><td class="py-1.5 px-2">FTM2 (İki kelebekli egzoz ısı geri kazanımı)</td><td class="py-1.5 pl-2">Geliştirilmiş hidrolik VCR valfi</td></tr>
+                            <tr><td class="py-1.5 pr-2 font-mono-tech text-sky-400">Evre 3</td><td class="py-1.5 px-2">21:1'e kadar</td><td class="py-1.5 px-2">FTM2</td><td class="py-1.5 pl-2">Kısa emme kam durasyonu (236° → 221°)</td></tr>
+                            <tr><td class="py-1.5 pr-2 font-mono-tech text-sky-400">Evre 4</td><td class="py-1.5 px-2">21:1'e kadar</td><td class="py-1.5 px-2">FTM6 (Altı kelebekli bireysel)</td><td class="py-1.5 pl-2">Silindir bazlı termal yönetim</td></tr>
+                            <tr><td class="py-1.5 pr-2 font-mono-tech text-sky-400">Evre 5</td><td class="py-1.5 px-2">10:1 – 30:1</td><td class="py-1.5 px-2">Isıtıcı kaldırıldı (Soğuk çalıştırma)</td><td class="py-1.5 pl-2">Buji ateşleme (SI mod geçişi)</td></tr>
+                            <tr><td class="py-1.5 pr-2 font-mono-tech text-sky-400">Evre 6</td><td class="py-1.5 px-2">10:1 – 30:1</td><td class="py-1.5 px-2">FTM2</td><td class="py-1.5 pl-2">Buji yardımlı HCCI-SI geçiş testleri</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- İnteraktif Zihin Haritası Görünümü -->
+        <div class="panel-glass rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-white">Zihin Haritası: HCCI Motorlarda Değişken Sıkıştırma Oranı ve Yanma Kontrolü</h3>
+                    <p class="text-xs text-slate-400">Zihin haritası diyagramındaki ana dallar ve alt kavramlar</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="mindmapFilterBar">
+                    <button onclick="filterMindmap('all')" class="mm-filter px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950">Tümü (5 Dal)</button>
+                    <button onclick="filterMindmap('types')" class="mm-filter px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700">Motor Türleri</button>
+                    <button onclick="filterMindmap('hcci')" class="mm-filter px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700">HCCI &amp; Geçiş</button>
+                    <button onclick="filterMindmap('kinetics')" class="mm-filter px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700">Kimya &amp; CA50</button>
+                    <button onclick="filterMindmap('actuators')" class="mm-filter px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700">Aktüatör &amp; FTM</button>
+                    <button onclick="filterMindmap('controllers')" class="mm-filter px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700">Kontrolörler</button>
+                </div>
+            </div>
+
+            <div id="mindmapGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-xs">
+                <div data-mm-cat="types" class="mindmap-node p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+                    <div class="font-bold text-sky-400 text-sm">1. İçten Yanmalı Motor Türleri</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">Buji Ateşlemeli (SI) Motor</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>Homojen yakıt-hava karışımı</li>
+                            <li>Kısmi yükte pompalama kayıpları</li>
+                            <li>Bağlı ateşleme zamanlaması</li>
+                        </ul>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">Sıkıştırma Ateşlemeli (CI) Motor</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>Yüksek termal verim</li>
+                            <li>NO<sub>x</sub> ve Partikül Madde (PM) emisyonları</li>
+                            <li>Ortak raylı (common rail) enjeksiyon</li>
+                        </ul>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-emerald-400">Homojen Yakıt-Hava Ateşlemeli (HCCI) Motor</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>SI ve CI motor ilkelerinin birleşimi</li>
+                            <li>Çok yüksek basınç (genelde 2 ile 5 bar)</li>
+                            <li>Aşırı düşük NO<sub>x</sub> ve sıfır PM emisyonu</li>
+                            <li>Yüksek ve ağır çıkış gücü ve gürültü</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div data-mm-cat="hcci" class="mindmap-node p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+                    <div class="font-bold text-cyan-400 text-sm">2. HCCI Konseptleri ve Geçişleri</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">İki Zamanlı HCCI</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>ATAL (Aktif Termo-Atmosfer Yanma) konsepti</li>
+                            <li>Kısmi yükte HC emisyonunun azaltılması</li>
+                        </ul>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">Dört Zamanlı HCCI Yaklaşımları</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>Giriş havası ön ısıtma (ısıtıcı) kullanımı</li>
+                            <li>Egzoz gazı geri çevrimi (EGR)</li>
+                            <li>Negatif valf örtüşmesi (NVO)</li>
+                            <li>Çift yakıtlı çalışma: Oktan sayısı farkı</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div data-mm-cat="kinetics" class="mindmap-node p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+                    <div class="font-bold text-amber-400 text-sm">3. Yanma Kinetiği ve CA50</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">CA50 Göstergesi</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>Krank frekansının yüzde 50'si yandığı krank açısı</li>
+                            <li>Silindir içi basınç ölçümünden hesaplama</li>
+                        </ul>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">Kimyasal Kinetik ve Emisyonlar</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>Genişletilmiş Zeldovich mekanizması ile NO<sub>x</sub> oluşumu</li>
+                            <li>Kritik sıcaklık eşiği: 1800–1900 K</li>
+                            <li>Gelişmiş CA50 ile COV<sub>IMEP</sub> ve COHC analizi</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div data-mm-cat="actuators" class="mindmap-node p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+                    <div class="font-bold text-emerald-400 text-sm">4. Aktüatörler ve Donanım Sistemleri</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">Değişken Sıkıştırma Oranı (VCR)</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>Saab Variable Compression (SVC) motor mimarisi</li>
+                            <li>Monohead tasarım: Başlık ve gömlek birleşik</li>
+                            <li>Sıkıştırma oranı aralığı: 9:1 ile 30:1 arası</li>
+                        </ul>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                        <div class="font-semibold text-white">Hızlı Isıl Yönetim Sistemi (FTM)</div>
+                        <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                            <li>FTM2: İki kelebekli sıcak-soğuk hava sistemi</li>
+                            <li>FTM6: Silindir bireysel akış kelebekli sistem</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div data-mm-cat="controllers" class="mindmap-node p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5 md:col-span-2 xl:col-span-2">
+                    <div class="font-bold text-purple-400 text-sm">5. Denetleyici (Control) Türleri</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                            <div class="font-semibold text-white">PID Kontrolörler</div>
+                            <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                                <li>Kazanç ayarlı PID yapısı</li>
+                                <li>Basamak (step) tepki deneyleri</li>
+                            </ul>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                            <div class="font-semibold text-white">Model Tabanlı Kontrolcüler</div>
+                            <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                                <li>Doğrusal Kuadratik Gauss (LQG) kontrolcüsü</li>
+                                <li>Model Öngörülü Kontrol (MPC) yapısı</li>
+                                <li>Çok Girdili Tek Çıktılı (MISO) sistem tanımlaması</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEKME 4: ADOBE FIREFLY, GÖRSEL ÜRETİM & NOT DEFTERİ PROMPTLARI        -->
+    <!-- ===================================================================== -->
+    <section id="view-prompts" class="tab-panel hidden flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-5 space-y-4">
+
+        <div class="panel-glass rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white">VCR-X / VCR-X5 Video, Görsel Üretimi ve Araştırma Defteri Promptları</h2>
+                    <p class="text-xs text-slate-400">Tek tıkla kopyalayarak Adobe Firefly, görsel üretim araçları veya Gemini Not Defteri (NotebookLM) üzerinde kullanabilirsiniz.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold text-sky-400">Adobe Firefly Video • Ana Teknik Animasyon</span>
+                            <button onclick="copyPromptText(this)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-200 border border-slate-700 transition">Kopyala</button>
+                        </div>
+                        <pre class="prompt-box whitespace-pre-wrap text-[11px] font-mono-tech text-slate-300 bg-slate-950 p-3 rounded-lg border border-slate-800/90 leading-relaxed">Cutaway 3D engineering animation of a single-cylinder four-stroke internal combustion engine prototype inspired by variable compression ratio monohead architecture, featuring a lightweight topology-optimized aluminum upper cylinder block and head tilting smoothly around a hinge pivot on the lower crankcase to vary compression ratio without electronic sensors, precision hydro-mechanical actuator and multi-layer stainless steel bellows seal flexing seamlessly, DLC-coated pivot pin and piston assembly in motion, clean studio rim lighting, dark technical backdrop, smooth slow camera orbit, photorealistic CAD render, 4k resolution, no text, no watermarks</pre>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold text-amber-400">Adobe Firefly Video • Yakın Plan Mafsal &amp; Körük</span>
+                            <button onclick="copyPromptText(this)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-200 border border-slate-700 transition">Kopyala</button>
+                        </div>
+                        <pre class="prompt-box whitespace-pre-wrap text-[11px] font-mono-tech text-slate-300 bg-slate-950 p-3 rounded-lg border border-slate-800/90 leading-relaxed">Macro 3D mechanical visualization of a variable compression ratio engine hinge pivot and multi-ply stainless steel bellows seal flexing subtly between two angles, precision machined aluminum alloy with topology-optimized ribs, brushed steel pivot shaft with diamond-like carbon coating, subtle hydraulic oil film sheen, moody engineering lab lighting, shallow depth of field, smooth dolly-in camera movement, ultra-detailed industrial design render, no text</pre>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold text-emerald-400">Görsel Üretimi • VCR-X5 1.6L 5-Silindir Kesit</span>
+                            <button onclick="copyPromptText(this)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-200 border border-slate-700 transition">Kopyala</button>
+                        </div>
+                        <pre class="prompt-box whitespace-pre-wrap text-[11px] font-mono-tech text-slate-300 bg-slate-950 p-3 rounded-lg border border-slate-800/90 leading-relaxed">Photorealistic 3D engineering cutaway render of a modern 1.6-liter 5-cylinder oversquare variable compression ratio engine prototype mounted on an anodized aluminum test rig, lightweight topology-optimized aluminum upper cylinder block and head tilting smoothly on a precision pivot hinge over a lower crankcase, five individual throttle bodies with variable-length intake runners, variable valve lift camshaft assembly, fine mist water injection spray in the intake runners, multi-layer stainless steel bellows seal and DLC-coated pivot pin, crisp studio rim lighting on a dark technical background, ultra-detailed industrial CAD visualization, 8k, no text, no watermarks</pre>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold text-purple-400">Gemini Not Defteri • Kapsamlı Literatür Taraması</span>
+                            <button onclick="copyPromptText(this)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-200 border border-slate-700 transition">Kopyala</button>
+                        </div>
+                        <pre class="prompt-box whitespace-pre-wrap text-[11px] font-mono-tech text-slate-300 bg-slate-950 p-3 rounded-lg border border-slate-800/90 leading-relaxed">Gather credible engineering sources, technical papers, and test summaries covering: (1) variable compression ratio (VCR) engine architectures and tilting head / monohead designs, (2) mechanical/hydraulic CR adjustment and sealing challenges, (3) high-RPM volumetric efficiency concepts like individual throttle bodies (ITB), variable intake runners, and variable valve lift (VVL), and (4) water injection for knock suppression in gasoline engines. Present key takeaways and cite sources clearly.</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi (HTML5 Footer) -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 px-4 py-3 text-xs text-slate-400 no-print">
+        <div class="max-w-[1640px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span><strong>VCR-X / VCR-X5</strong> Mühendislik ve Simülasyon Merkezi • Standalone HTML5 + CSS3 + JavaScript</span>
+            <span class="font-mono-tech text-[11px] text-slate-500">1.6L 5-Silindir Oversquare • 9000 RPM • 95 RON + M4 GTS Su Enjeksiyonu</span>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT UYGULAMA MANTIĞI: SEKME, TEMA, KİNEMATİK, CANVAS & DYNO
+         ===================================================================== -->
+    <script>
+        "use strict";
+
+        // Bildirim Gösterimi
+        function showToast(msg) {
+            const toast = document.getElementById('toastBanner');
+            const label = document.getElementById('toastMessage');
+            label.textContent = msg;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+            }, 1800);
+        }
+
+        // Koyu / Açık Tema Geçişi (CSS Sınıf Değişimi + JS Durum Güncellemesi)
+        let isLightTheme = false;
+        function toggleTheme() {
+            isLightTheme = !isLightTheme;
+            document.body.classList.toggle('light-theme', isLightTheme);
+            const deskBtn = document.getElementById('btnThemeDesktop');
+            const mobBtn = document.getElementById('btnThemeMobile');
+            if (deskBtn) deskBtn.textContent = isLightTheme ? '☀ Açık' : '☾ Koyu';
+            if (mobBtn) mobBtn.textContent = isLightTheme ? '☾' : '☀';
+            drawDynoChart();
+            showToast(isLightTheme ? 'Açık mühendislik teması aktif' : 'Koyu CAD teması aktif');
+        }
+
+        // Sekme Geçişleri
+        function switchTab(tabId) {
+            const tabs = ['sim', 'research', 'hcci', 'prompts'];
+            tabs.forEach(id => {
+                document.getElementById('view-' + id).classList.toggle('hidden', id !== tabId);
+                document.getElementById('tab-' + id).classList.toggle('active', id === tabId);
+            });
+            if (tabId === 'sim') {
+                setTimeout(resizeCanvases, 30);
+            }
+        }
+
+        // Zihin Haritası Dal Filtreleme
+        function filterMindmap(cat) {
+            const buttons = document.querySelectorAll('.mm-filter');
+            buttons.forEach(btn => {
+                const match = btn.getAttribute('onclick').includes("'" + cat + "'");
+                btn.className = match
+                    ? 'mm-filter px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950'
+                    : 'mm-filter px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700';
+            });
+
+            document.querySelectorAll('#mindmapGrid > [data-mm-cat]').forEach(card => {
+                card.style.display = (cat === 'all' || card.dataset.mmCat === cat) ? '' : 'none';
+            });
+        }
+
+        // Prompt Kopyalama
+        function copyPromptText(btnEl) {
+            const pre = btnEl.parentElement.nextElementSibling;
+            navigator.clipboard.writeText(pre.textContent).then(() => {
+                showToast('Prompt panoya kopyalandı!');
+            });
+        }
+
+        // Motor Durum Nesnesi
+        const state = {
+            config: '1cyl',
+            rpm: 2500,
+            load: 35,
+            controlMode: 'passive',
+            manualCR: 13.8,
+            currentCR: 13.8,
+            tiltAngleDeg: 0.42,
+            waterInjection: false,
+            isPlaying: true,
+            slowMotion: true,
+            crankAngle: 0,
+            lastTimestamp: 0,
+            hp: 0,
+            nm: 0,
+            bmep: 0,
+            pistonSpeed: 0,
+            combustionTemp: 0,
+            pinForceKN: 0,
+            knockIndex: 0,
+            isHighLift: false,
+            isShortRunner: false
+        };
+
+        const CONFIGS = {
+            '1cyl': {
+                name: 'VCR-X 1-Silindir Prototip',
+                cylinders: 1,
+                displacementCC: 400,
+                boreMM: 78.0,
+                strokeMM: 83.6,
+                maxRPM: 8000,
+                baseVE: 0.88,
+                specText: "78.0 × 83.6 mm | 400 cc Tek Silindir | ECU'suz"
+            },
+            '5cyl': {
+                name: 'VCR-X5 1.6L 5-Silindir Oversquare',
+                cylinders: 5,
+                displacementCC: 1600,
+                boreMM: 76.0,
+                strokeMM: 70.5,
+                maxRPM: 9000,
+                baseVE: 0.96,
+                specText: '76.0 × 70.5 mm (Oversquare) | 1.6L 5-Silindir | ITB + VVL'
+            }
+        };
+
+        // Anlık Telemetriyi JSON Dosyası Olarak Dışa Aktarma
+        function exportTelemetryJSON() {
+            const payload = {
+                project: 'VCR-X / VCR-X5',
+                exportedAt: new Date().toISOString(),
+                architecture: CONFIGS[state.config],
+                operatingPoint: {
+                    rpm: state.rpm,
+                    loadPercent: state.load,
+                    controlMode: state.controlMode,
+                    compressionRatio: Number(state.currentCR.toFixed(2)),
+                    tiltAngleDeg: Number(state.tiltAngleDeg.toFixed(2)),
+                    waterInjectionM4GTS: state.waterInjection,
+                    vvlHighLift: state.isHighLift,
+                    shortIntakeRunner: state.isShortRunner
+                },
+                telemetry: {
+                    powerHP: Number(state.hp.toFixed(1)),
+                    torqueNm: Number(state.nm.toFixed(1)),
+                    bmepBar: Number(state.bmep.toFixed(1)),
+                    meanPistonSpeedMS: Number(state.pistonSpeed.toFixed(1)),
+                    peakCombustionTempC: state.combustionTemp,
+                    pivotPinForceKN: Number(state.pinForceKN.toFixed(1)),
+                    knockRiskPercent95RON: Math.round(state.knockIndex)
+                }
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `vcrx_telemetry_${state.config}_${state.rpm}rpm.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Telemetri JSON indirildi!');
+        }
+
+        const engineCanvas = document.getElementById('engineCanvas');
+        const engineCtx = engineCanvas.getContext('2d');
+        const dynoCanvas = document.getElementById('dynoCanvas');
+        const dynoCtx = dynoCanvas.getContext('2d');
+
+        function setEngineConfig(cfg) {
+            state.config = cfg;
+            const c = CONFIGS[cfg];
+            const btn1 = document.getElementById('btnMode1Cyl');
+            const btn5 = document.getElementById('btnMode5Cyl');
+
+            if (cfg === '1cyl') {
+                btn1.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow transition';
+                btn5.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-300 hover:text-white border border-slate-700 transition';
+            } else {
+                btn5.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow transition';
+                btn1.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-300 hover:text-white border border-slate-700 transition';
+            }
+
+            const rpmSlider = document.getElementById('rpmSlider');
+            rpmSlider.max = c.maxRPM;
+            if (state.rpm > c.maxRPM) {
+                state.rpm = c.maxRPM;
+                rpmSlider.value = c.maxRPM;
+                document.getElementById('rpmValue').textContent = `${state.rpm} RPM`;
+            }
+            document.getElementById('rpmMidLabel').textContent = (c.maxRPM / 2).toLocaleString('tr-TR');
+            document.getElementById('rpmMaxLabel').textContent = c.maxRPM.toLocaleString('tr-TR');
+            document.getElementById('configSpecBadge').textContent = c.specText;
+            updatePhysics();
+        }
+
+        function applyPreset(presetName) {
+            if (presetName === 'idle_low') {
+                setEngineConfig('1cyl');
+                state.rpm = 2000;
+                state.load = 20;
+                state.waterInjection = false;
+                setControlMode('passive');
+            } else if (presetName === 'k20_rival') {
+                setEngineConfig('5cyl');
+                state.rpm = 8500;
+                state.load = 100;
+                state.waterInjection = false;
+                setControlMode('passive');
+            } else if (presetName === 'peak_250hp') {
+                setEngineConfig('5cyl');
+                state.rpm = 9000;
+                state.load = 100;
+                state.waterInjection = true;
+                setControlMode('passive');
+            }
+
+            const wBtn = document.getElementById('btnWaterInj');
+            if (state.waterInjection) {
+                wBtn.textContent = 'AKTİF';
+                wBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech font-bold bg-sky-500 text-slate-950 shadow shadow-sky-500/30 transition';
+            } else {
+                wBtn.textContent = 'KAPALI';
+                wBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+            }
+
+            document.getElementById('rpmSlider').value = state.rpm;
+            document.getElementById('rpmValue').textContent = `${state.rpm} RPM`;
+            document.getElementById('loadSlider').value = state.load;
+            document.getElementById('loadValue').textContent = `%${state.load}`;
+            updatePhysics();
+        }
+
+        function setControlMode(mode) {
+            state.controlMode = mode;
+            const btnPassive = document.getElementById('btnPassiveMode');
+            const btnManual = document.getElementById('btnManualMode');
+            const crSlider = document.getElementById('crSlider');
+            const crLabel = document.getElementById('crSliderLabel');
+
+            if (mode === 'passive') {
+                btnPassive.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500 text-slate-950 transition';
+                btnManual.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition';
+                crSlider.disabled = true;
+                crLabel.textContent = 'Otomatik Regülasyon Aktif';
+                crLabel.className = 'text-xs font-mono-tech text-emerald-400';
+            } else {
+                btnManual.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-400 text-slate-950 transition';
+                btnPassive.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white transition';
+                crSlider.disabled = false;
+                crLabel.textContent = `${state.manualCR.toFixed(1)} : 1 (Kilitli)`;
+                crLabel.className = 'text-xs font-mono-tech text-amber-400';
+            }
+            updatePhysics();
+        }
+
+        function toggleWaterInjection() {
+            state.waterInjection = !state.waterInjection;
+            const btn = document.getElementById('btnWaterInj');
+            if (state.waterInjection) {
+                btn.textContent = 'AKTİF';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech font-bold bg-sky-500 text-slate-950 shadow shadow-sky-500/30 transition';
+            } else {
+                btn.textContent = 'KAPALI';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+            }
+            updatePhysics();
+        }
+
+        function togglePlay() {
+            state.isPlaying = !state.isPlaying;
+            document.getElementById('playIcon').textContent = state.isPlaying ? '❚❚' : '▶';
+            document.getElementById('playText').textContent = state.isPlaying ? 'Duraklat' : 'Devam Et';
+        }
+
+        function toggleSlowMo() {
+            state.slowMotion = !state.slowMotion;
+            const btn = document.getElementById('btnSlowMo');
+            if (state.slowMotion) {
+                btn.textContent = 'Ağır Çekim: AÇIK';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition';
+            } else {
+                btn.textContent = 'Ağır Çekim: KAPALI';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+            }
+        }
+
+        document.getElementById('rpmSlider').addEventListener('input', (e) => {
+            state.rpm = parseInt(e.target.value, 10);
+            document.getElementById('rpmValue').textContent = `${state.rpm} RPM`;
+            updatePhysics();
+        });
+
+        document.getElementById('loadSlider').addEventListener('input', (e) => {
+            state.load = parseInt(e.target.value, 10);
+            document.getElementById('loadValue').textContent = `%${state.load}`;
+            updatePhysics();
+        });
+
+        document.getElementById('crSlider').addEventListener('input', (e) => {
+            state.manualCR = parseFloat(e.target.value);
+            document.getElementById('crSliderLabel').textContent = `${state.manualCR.toFixed(1)} : 1 (Kilitli)`;
+            updatePhysics();
+        });
+
+        function calculatePointMetrics(rpm, loadPct, crOverride = null) {
+            const cfg = CONFIGS[state.config];
+            const loadFactor = loadPct / 100;
+            const highLift = (state.config === '5cyl') ? (rpm >= 5500) : (rpm >= 5200);
+            const shortRunner = rpm >= 5500;
+
+            let targetCR;
+            if (crOverride !== null) {
+                targetCR = crOverride;
+            } else if (state.controlMode === 'manual') {
+                targetCR = state.manualCR;
+            } else {
+                const midRangeFill = Math.exp(-Math.pow((rpm - 4500) / 3000, 2)) * 0.6;
+                const pressureDemand = loadFactor * (0.75 + 0.25 * midRangeFill);
+                const maxSafeCR = state.waterInjection ? 14.8 : 14.5;
+                const minSafeCR = state.waterInjection ? 11.8 : 10.2;
+                targetCR = maxSafeCR - pressureDemand * (maxSafeCR - minSafeCR);
+            }
+
+            let ve = cfg.baseVE;
+            if (state.config === '5cyl') {
+                const lowCurve = Math.exp(-Math.pow((rpm - 3800) / 2600, 2)) * 0.14;
+                const highCurve = highLift ? Math.exp(-Math.pow((rpm - 7800) / 2400, 2)) * 0.22 : 0;
+                ve = 0.88 + lowCurve + highCurve;
+            } else {
+                const singleCurve = Math.exp(-Math.pow((rpm - 4800) / 3200, 2)) * 0.12;
+                ve = 0.82 + singleCurve;
+            }
+
+            if (state.waterInjection && loadFactor > 0.3) {
+                ve *= (1 + 0.035 * loadFactor);
+            }
+
+            const gamma = 1.32;
+            const ottoEff = 1 - Math.pow(targetCR, -(gamma - 1));
+
+            const knockThresholdCR = state.waterInjection ? 13.6 : 11.4;
+            const rpmKnockFactor = (rpm > 2500 && rpm < 6500) ? 1.12 : 0.95;
+            const rawKnock = ((targetCR - knockThresholdCR) * 18 + (loadFactor * 35) * rpmKnockFactor) - (state.waterInjection ? 28 : 0);
+            const knockIndex = Math.max(5, Math.min(100, rawKnock));
+            const knockRetardPenalty = knockIndex > 65 ? (1 - (knockIndex - 65) * 0.0045) : 1.0;
+
+            const frictionLoss = 1 - Math.pow(rpm / 13500, 2) * 0.24;
+            const effectiveLoad = 0.08 + 0.92 * loadFactor;
+            // Gerçekçi kalibrasyon: 1.6L 5-silindir oversquare (9000 RPM, 95 RON + su enjeksiyonu) ~248 HP tepe bandı;
+            // 400 cc 1-silindir prototip ~45 HP tepe bandı.
+            const scaleFactor = (state.config === '5cyl') ? 13.4 : 11.4;
+            const bmep = scaleFactor * ve * (ottoEff / 0.56) * effectiveLoad * frictionLoss * knockRetardPenalty;
+
+            const dispLiters = cfg.displacementCC / 1000;
+            const nm = (bmep * dispLiters * 100) / (4 * Math.PI);
+            const hp = (nm * rpm) / 7023.5;
+            const pistonSpeed = (2 * (cfg.strokeMM / 1000) * rpm) / 60;
+
+            const baseTemp = 1150 + loadFactor * 780 + (targetCR - 8) * 32;
+            const combustionTemp = Math.round(baseTemp - (state.waterInjection && loadFactor > 0.25 ? 160 * loadFactor : 0));
+
+            const peakPressureBar = 25 + loadFactor * (45 + (targetCR - 8) * 4.5);
+            const pistonAreaM2 = Math.PI * Math.pow((cfg.boreMM / 2000), 2);
+            const pinForceKN = (peakPressureBar * 1e5 * pistonAreaM2) / 1000;
+
+            return {
+                targetCR, hp, nm, bmep, pistonSpeed, combustionTemp, pinForceKN, knockIndex, highLift, shortRunner
+            };
+        }
+
+        function updatePhysics() {
+            const m = calculatePointMetrics(state.rpm, state.load);
+            state.currentCR = m.targetCR;
+            state.tiltAngleDeg = ((15.0 - state.currentCR) / 7.0) * 3.5;
+            state.hp = m.hp;
+            state.nm = m.nm;
+            state.bmep = m.bmep;
+            state.pistonSpeed = m.pistonSpeed;
+            state.combustionTemp = m.combustionTemp;
+            state.pinForceKN = m.pinForceKN;
+            state.knockIndex = m.knockIndex;
+            state.isHighLift = m.highLift;
+            state.isShortRunner = m.shortRunner;
+
+            updateUI();
+            drawDynoChart();
+        }
+
+        function updateUI() {
+            const cfg = CONFIGS[state.config];
+            const dispL = cfg.displacementCC / 1000;
+
+            document.getElementById('overlayCR').textContent = `${state.currentCR.toFixed(1)} : 1`;
+            document.getElementById('overlayTilt').textContent = `Eğim Açısı (θ): ${state.tiltAngleDeg.toFixed(2)}°`;
+
+            if (state.controlMode === 'passive') {
+                document.getElementById('crSlider').value = state.currentCR.toFixed(1);
+            }
+
+            const vvlBadge = document.getElementById('vvlStatusBadge');
+            if (state.isHighLift || state.isShortRunner) {
+                vvlBadge.textContent = 'KISA / YÜKSEK LİFT';
+                vvlBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            } else {
+                vvlBadge.textContent = 'UZUN / DÜŞÜK LİFT';
+                vvlBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30';
+            }
+
+            document.getElementById('metricHP').textContent = `${state.hp.toFixed(1)} HP`;
+            document.getElementById('metricHPLiter').textContent = `${(state.hp / dispL).toFixed(1)} HP/L`;
+            document.getElementById('metricNm').textContent = `${state.nm.toFixed(1)} Nm`;
+            document.getElementById('metricBMEP').textContent = `BMEP: ${state.bmep.toFixed(1)} bar`;
+            document.getElementById('metricPistonSpeed').textContent = `${state.pistonSpeed.toFixed(1)} m/s`;
+
+            const speedEl = document.getElementById('metricPistonLimit');
+            if (state.pistonSpeed > 21.5) {
+                speedEl.textContent = 'Yüksek Devir Bölgesi!';
+                speedEl.className = 'text-[10px] font-mono-tech text-amber-400';
+            } else {
+                speedEl.textContent = 'Güvenli Mekanik Hız';
+                speedEl.className = 'text-[10px] font-mono-tech text-slate-400';
+            }
+
+            document.getElementById('metricTemp').textContent = `${state.combustionTemp} °C`;
+            document.getElementById('metricPinLoad').textContent = `Mafsal: ${state.pinForceKN.toFixed(1)} kN`;
+
+            const kBar = document.getElementById('knockBar');
+            const kText = document.getElementById('knockStatusText');
+            const kHint = document.getElementById('knockHint');
+            const kVal = Math.round(state.knockIndex);
+            kBar.style.width = `${kVal}%`;
+
+            if (kVal < 45) {
+                kBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-200';
+                kText.textContent = `GÜVENLİ (%${kVal})`;
+                kText.className = 'font-mono-tech font-bold text-emerald-400';
+                kHint.textContent = '95 RON benzin için yanma odası basıncı ve sıcaklığı optimum aralıkta.';
+            } else if (kVal < 72) {
+                kBar.className = 'h-full rounded-full bg-amber-400 transition-all duration-200';
+                kText.textContent = `SINIRDA (%${kVal})`;
+                kText.className = 'font-mono-tech font-bold text-amber-400';
+                kHint.textContent = '95 oktan vuruntu eşiğine yaklaşılıyor. Su enjeksiyonu açılabilir veya sıkıştırma düşürülebilir.';
+            } else {
+                kBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-200';
+                kText.textContent = `VURUNTU RİSKİ! (%${kVal})`;
+                kText.className = 'font-mono-tech font-bold text-rose-400';
+                kHint.textContent = 'Kritik detonasyon bölgesi! 95 oktan benzin erken tutuşuyor; ateşleme avansı kısılıyor ve güç düşüyor.';
+            }
+
+            const insight = document.getElementById('physicsInsight');
+            if (state.config === '5cyl' && state.rpm >= 7500 && state.load >= 85) {
+                if (state.waterInjection) {
+                    insight.innerHTML = `<strong class="text-sky-400">Zirve Performans Modu (M4 GTS Su Enjeksiyonu Aktif):</strong> 1.6L 5-silindirli oversquare blok ${state.rpm} RPM'de kısa runner ve yüksek VVL supap kalkışıyla nefes alıyor. Su enjeksiyonu 95 oktan benzini soğutarak ${state.currentCR.toFixed(1)}:1 sıkıştırmada ~${state.hp.toFixed(0)} HP güç üretimini mümkün kılıyor.`;
+                } else {
+                    insight.innerHTML = `<strong class="text-amber-400">Yakıt Darboğazı Uyarısı (95 Oktan Sınırı):</strong> Motor aerodinamik olarak yüksek devirde harika doluyor ancak 95 RON benzin darboğaz oluşturuyor. Tam potansiyele (~250 HP) ulaşmak için <strong>M4 GTS Su Enjeksiyonu</strong> modülünü aktif edin.`;
+                }
+            } else if (state.controlMode === 'passive') {
+                insight.innerHTML = `<strong class="text-emerald-400">Pasif Hidro-Mekanik Regülasyon (ECU'suz):</strong> Elektronik sensör olmadan silindir içi tepe basıncı (${state.pinForceKN.toFixed(1)} kN mafsal yükü) yay-damper regülatörünü dengeleyerek monohead bloğunu <strong>${state.tiltAngleDeg.toFixed(2)}°</strong> eğimde (${state.currentCR.toFixed(1)}:1) tutuyor.`;
+            } else {
+                insight.innerHTML = `<strong class="text-amber-400">Manuel Eksantrik Kilit Modu:</strong> Sonsuz vida ve eksantrik kam mekanizması monohead eğimini <strong>${state.tiltAngleDeg.toFixed(2)}°</strong> (${state.currentCR.toFixed(1)}:1) konumuna mekanik olarak kilitledi.`;
+            }
+        }
+
+        function resizeCanvases() {
+            const cRect = document.getElementById('canvasContainer').getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (cRect.width > 0 && cRect.height > 0) {
+                engineCanvas.width = cRect.width * dpr;
+                engineCanvas.height = cRect.height * dpr;
+                engineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            const dRect = dynoCanvas.parentElement.getBoundingClientRect();
+            if (dRect.width > 0 && dRect.height > 0) {
+                dynoCanvas.width = dRect.width * dpr;
+                dynoCanvas.height = dRect.height * dpr;
+                dynoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            drawDynoChart();
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        function drawEngine(thetaRad) {
+            const width = engineCanvas.clientWidth;
+            const height = engineCanvas.clientHeight;
+            if (!width || !height) return;
+            const ctx = engineCtx;
+            ctx.clearRect(0, 0, width, height);
+
+            const scale = Math.min(width / 680, height / 540);
+            ctx.save();
+            ctx.translate(width * 0.50, height * 0.68);
+            ctx.scale(scale, scale);
+
+            const cycleAngle = ((thetaRad % (4 * Math.PI)) + (4 * Math.PI)) % (4 * Math.PI);
+            let strokeName = '1. EMME ZAMANI';
+            let strokeColor = '#38bdf8';
+            if (cycleAngle < Math.PI) {
+                strokeName = '1. EMME ZAMANI';
+                strokeColor = '#38bdf8';
+            } else if (cycleAngle < 2 * Math.PI) {
+                strokeName = '2. SIKIŞTIRMA';
+                strokeColor = '#fbbf24';
+            } else if (cycleAngle < 3 * Math.PI) {
+                strokeName = '3. YANMA / İŞ';
+                strokeColor = '#f97316';
+            } else {
+                strokeName = '4. EGZOZ ZAMANI';
+                strokeColor = '#94a3b8';
+            }
+            const badge = document.getElementById('cycleBadge');
+            badge.textContent = strokeName;
+            badge.style.color = strokeColor;
+
+            const crankRadius = (state.config === '5cyl') ? 38 : 44;
+            const conRodLen = 132;
+            const cylBore = (state.config === '5cyl') ? 86 : 82;
+            const cylWallThick = 14;
+            const pivotX = -78;
+            const pivotY = -42;
+            const visualTiltRad = -(state.tiltAngleDeg * Math.PI / 180) * 3.2;
+
+            ctx.save();
+            ctx.fillStyle = '#131c2e';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-95, -42);
+            ctx.lineTo(-95, 65);
+            ctx.quadraticCurveTo(-95, 92, -65, 92);
+            ctx.lineTo(75, 92);
+            ctx.quadraticCurveTo(105, 92, 105, 65);
+            ctx.lineTo(105, -20);
+            ctx.lineTo(68, -20);
+            ctx.lineTo(68, 45);
+            ctx.arc(0, 0, 62, 0.35, Math.PI - 0.35, false);
+            ctx.lineTo(-68, -42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(82, -25, 58, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.16)';
+            ctx.beginPath();
+            ctx.rect(-64, 52, 128, 36);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(pivotX, pivotY);
+            ctx.rotate(visualTiltRad);
+            ctx.translate(-pivotX, -pivotY);
+
+            const headTopY = -275;
+            const blockBotY = -58;
+            const halfBore = cylBore / 2;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-halfBore - cylWallThick - 18, headTopY, cylBore + (cylWallThick + 18) * 2, blockBotY - headTopY, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0b111e';
+            for (let row = 0; row < 3; row++) {
+                const ry = -215 + row * 48;
+                ctx.beginPath();
+                ctx.moveTo(-halfBore - 26, ry);
+                ctx.lineTo(-halfBore - 8, ry + 18);
+                ctx.lineTo(-halfBore - 26, ry + 36);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.roundRect(halfBore + 22, -210, 48, 20, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#090e17';
+            ctx.fillRect(-halfBore, -235, cylBore, 180);
+
+            drawIntakeSystem(ctx, -halfBore, -225, cycleAngle);
+            drawExhaustPort(ctx, halfBore, -225, cycleAngle);
+
+            const intakeLift = (cycleAngle < Math.PI) ? Math.sin(cycleAngle) * (state.isHighLift ? 14 : 9.5) : 0;
+            const exhaustLift = (cycleAngle > 3 * Math.PI) ? Math.sin(cycleAngle - 3 * Math.PI) * (state.isHighLift ? 13 : 9) : 0;
+            drawValvesAndCams(ctx, intakeLift, exhaustLift);
+
+            const crankPinWorldX = Math.sin(thetaRad) * crankRadius;
+            const crankPinWorldY = -Math.cos(thetaRad) * crankRadius;
+            const dx = crankPinWorldX - pivotX;
+            const dy = crankPinWorldY - pivotY;
+            const localPinX = pivotX + dx * Math.cos(-visualTiltRad) - dy * Math.sin(-visualTiltRad);
+            const localPinY = pivotY + dx * Math.sin(-visualTiltRad) + dy * Math.cos(-visualTiltRad);
+
+            const underRoot = Math.max(100, conRodLen * conRodLen - localPinX * localPinX);
+            const pistonPinY = localPinY - Math.sqrt(underRoot);
+
+            drawCombustionChamber(ctx, -halfBore, -235, cylBore, pistonPinY - 22, cycleAngle);
+            drawPiston(ctx, 0, pistonPinY, cylBore - 3);
+
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 11;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, pistonPinY);
+            ctx.lineTo(localPinX, localPinY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, pistonPinY);
+            ctx.lineTo(localPinX, localPinY);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.restore();
+
+            drawCrankshaft(ctx, thetaRad, crankRadius);
+            drawBellowsSeal(ctx, pivotX, pivotY, visualTiltRad);
+            drawPassiveActuator(ctx, pivotX, pivotY, visualTiltRad);
+
+            ctx.save();
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(pivotX, pivotY, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(pivotX, pivotY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillText('MAFSAL (O)', pivotX - 66, pivotY + 4);
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function drawIntakeSystem(ctx, leftWallX, portY, cycleAngle) {
+            ctx.save();
+            const runnerLen = state.isShortRunner ? 62 : 102;
+            const startX = leftWallX - 18;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(startX - runnerLen, portY - 14, runnerLen + 18, 26, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = state.isShortRunner ? '#f59e0b' : '#38bdf8';
+            ctx.fillRect(startX - runnerLen + 8, portY - 17, 6, 32);
+
+            const throttleX = startX - runnerLen + 22;
+            const throttleAngle = (1 - state.load / 100) * (Math.PI / 2.3);
+            ctx.save();
+            ctx.translate(throttleX, portY - 1);
+            ctx.rotate(throttleAngle);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-10, 0);
+            ctx.lineTo(10, 0);
+            ctx.stroke();
+            ctx.restore();
+
+            if (cycleAngle < Math.PI) {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+                for (let i = 0; i < 4; i++) {
+                    const px = startX - runnerLen + 15 + ((cycleAngle * 40 + i * 22) % (runnerLen - 10));
+                    ctx.beginPath();
+                    ctx.arc(px, portY - 2 + Math.sin(i * 2) * 4, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (state.waterInjection && state.load > 20 && cycleAngle < Math.PI * 1.2) {
+                const injX = startX - 24;
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(injX - 4, portY - 26, 8, 12);
+
+                const grad = ctx.createLinearGradient(injX, portY - 14, injX + 24, portY + 6);
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(injX, portY - 14);
+                ctx.lineTo(injX + 26, portY - 4);
+                ctx.lineTo(injX + 22, portY + 10);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.fillText(state.isShortRunner ? 'ITB + KISA RUNNER' : 'ITB + UZUN RUNNER', startX - runnerLen, portY - 22);
+            ctx.restore();
+        }
+
+        function drawExhaustPort(ctx, rightWallX, portY, cycleAngle) {
+            ctx.save();
+            const startX = rightWallX + 18;
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(rightWallX, portY - 14, 72, 26, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            if (cycleAngle > 3 * Math.PI) {
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.7)';
+                for (let i = 0; i < 4; i++) {
+                    const px = rightWallX + 10 + (((cycleAngle - 3 * Math.PI) * 35 + i * 16) % 55);
+                    ctx.beginPath();
+                    ctx.arc(px, portY - 1 + Math.cos(i * 2) * 4, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.fillStyle = '#fda4af';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.fillText('EGZOZ', startX + 8, portY - 20);
+            ctx.restore();
+        }
+
+        function drawValvesAndCams(ctx, intakeLift, exhaustLift) {
+            ctx.save();
+            const inX = -19;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(inX, -262 + intakeLift);
+            ctx.lineTo(inX, -233 + intakeLift);
+            ctx.moveTo(inX - 11, -233 + intakeLift);
+            ctx.lineTo(inX + 11, -233 + intakeLift);
+            ctx.stroke();
+
+            const exX = 19;
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(exX, -262 + exhaustLift);
+            ctx.lineTo(exX, -233 + exhaustLift);
+            ctx.moveTo(exX - 11, -233 + exhaustLift);
+            ctx.lineTo(exX + 11, -233 + exhaustLift);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(-3, -268, 6, 32);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(-4, -260, 8, 8);
+
+            const camRadiusY = state.isHighLift ? 12 : 9;
+            ctx.fillStyle = state.isHighLift ? '#fbbf24' : '#94a3b8';
+            ctx.beginPath();
+            ctx.ellipse(inX, -266, 8, camRadiusY, intakeLift > 0 ? 0.3 : -0.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(exX, -266, 8, camRadiusY, exhaustLift > 0 ? -0.3 : 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCombustionChamber(ctx, x, topY, width, pistonCrownY, cycleAngle) {
+            const chamberHeight = Math.max(4, pistonCrownY - topY);
+            ctx.save();
+
+            if (cycleAngle < Math.PI) {
+                ctx.fillStyle = state.waterInjection ? 'rgba(56, 189, 248, 0.22)' : 'rgba(56, 189, 248, 0.14)';
+                ctx.fillRect(x, topY, width, chamberHeight);
+            } else if (cycleAngle < 2 * Math.PI) {
+                const compRatioProg = (cycleAngle - Math.PI) / Math.PI;
+                ctx.fillStyle = `rgba(251, 191, 36, ${0.12 + compRatioProg * 0.35})`;
+                ctx.fillRect(x, topY, width, chamberHeight);
+            } else if (cycleAngle < 3 * Math.PI) {
+                const burnProg = (cycleAngle - 2 * Math.PI) / Math.PI;
+                const intensity = Math.max(0, 1 - burnProg * 1.15);
+                const flameColor = (state.knockIndex > 72)
+                    ? `rgba(244, 63, 94, ${0.85 * intensity})`
+                    : (state.waterInjection ? `rgba(56, 189, 248, ${0.75 * intensity})` : `rgba(249, 115, 22, ${0.82 * intensity})`);
+
+                const grad = ctx.createRadialGradient(0, topY + 6, 2, 0, topY + chamberHeight * 0.5, width * 0.7);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * intensity})`);
+                grad.addColorStop(0.4, flameColor);
+                grad.addColorStop(1, 'rgba(234, 88, 12, 0.05)');
+
+                ctx.fillStyle = grad;
+                ctx.fillRect(x, topY, width, chamberHeight);
+
+                if (burnProg < 0.18) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, topY + 4, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                const exProg = (cycleAngle - 3 * Math.PI) / Math.PI;
+                ctx.fillStyle = `rgba(148, 163, 184, ${0.28 * (1 - exProg)})`;
+                ctx.fillRect(x, topY, width, chamberHeight);
+            }
+            ctx.restore();
+        }
+
+        function drawPiston(ctx, cx, pinY, pistonW) {
+            ctx.save();
+            const halfW = pistonW / 2;
+            const topY = pinY - 22;
+            const height = 42;
+
+            const grad = ctx.createLinearGradient(-halfW, topY, halfW, topY);
+            grad.addColorStop(0, '#64748b');
+            grad.addColorStop(0.5, '#cbd5e1');
+            grad.addColorStop(1, '#475569');
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-halfW, topY, pistonW, height, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-halfW + 1, topY + 6);
+            ctx.lineTo(halfW - 1, topY + 6);
+            ctx.moveTo(-halfW + 1, topY + 11);
+            ctx.lineTo(halfW - 1, topY + 11);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx, pinY, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCrankshaft(ctx, thetaRad, crankRadius) {
+            ctx.save();
+            const pinX = Math.sin(thetaRad) * crankRadius;
+            const pinY = -Math.cos(thetaRad) * crankRadius;
+
+            ctx.save();
+            ctx.rotate(thetaRad);
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 50, Math.PI * 0.22, Math.PI * 0.78);
+            ctx.lineTo(0, -14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.roundRect(-9, -crankRadius - 8, 18, crankRadius + 16, 8);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(pinX, pinY, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawBellowsSeal(ctx, pivotX, pivotY, visualTiltRad) {
+            const botX = 56;
+            const botY = -20;
+            const rawTopX = 54;
+            const rawTopY = -58;
+            const dx = rawTopX - pivotX;
+            const dy = rawTopY - pivotY;
+            const topX = pivotX + dx * Math.cos(visualTiltRad) - dy * Math.sin(visualTiltRad);
+            const topY = pivotY + dx * Math.sin(visualTiltRad) + dy * Math.cos(visualTiltRad);
+
+            ctx.save();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.5;
+            const folds = 5;
+            ctx.beginPath();
+            ctx.moveTo(botX, botY);
+            for (let i = 1; i <= folds; i++) {
+                const t = i / (folds + 1);
+                const mx = botX + (topX - botX) * t + (i % 2 === 0 ? -5 : 5);
+                const my = botY + (topY - botY) * t;
+                ctx.lineTo(mx, my);
+            }
+            ctx.lineTo(topX, topY);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPassiveActuator(ctx, pivotX, pivotY, visualTiltRad) {
+            const baseX = 114;
+            const baseY = -25;
+            const rawTopX = 96;
+            const rawTopY = -200;
+            const dx = rawTopX - pivotX;
+            const dy = rawTopY - pivotY;
+            const topX = pivotX + dx * Math.cos(visualTiltRad) - dy * Math.sin(visualTiltRad);
+            const topY = pivotY + dx * Math.sin(visualTiltRad) + dy * Math.cos(visualTiltRad);
+
+            ctx.save();
+            const midX = baseX + (topX - baseX) * 0.48;
+            const midY = baseY + (topY - baseY) * 0.48;
+
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 12;
+            ctx.lineCap = 'butt';
+            ctx.beginPath();
+            ctx.moveTo(baseX, baseY);
+            ctx.lineTo(midX, midY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(midX, midY);
+            ctx.lineTo(topX, topY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            const coils = 7;
+            ctx.beginPath();
+            for (let i = 0; i <= coils; i++) {
+                const t = i / coils;
+                const sx = midX + (topX - midX) * t + (i % 2 === 0 ? -9 : 9);
+                const sy = midY + (topY - midY) * t;
+                if (i === 0) ctx.moveTo(sx, sy);
+                else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(baseX, baseY, 5, 0, Math.PI * 2);
+            ctx.arc(topX, topY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.fillText('PASİF REGÜLATÖR', baseX - 24, baseY + 18);
+            ctx.fillText("(ECU'SUZ)", baseX - 10, baseY + 29);
+            ctx.restore();
+        }
+
+        function drawDynoChart() {
+            const width = dynoCanvas.clientWidth;
+            const height = dynoCanvas.clientHeight;
+            if (!width || !height) return;
+            const ctx = dynoCtx;
+            const cfg = CONFIGS[state.config];
+            ctx.clearRect(0, 0, width, height);
+
+            const padL = 38, padR = 38, padT = 14, padB = 22;
+            const plotW = width - padL - padR;
+            const plotH = height - padT - padB;
+            if (plotW <= 20 || plotH <= 20) return;
+
+            const maxVal = (state.config === '5cyl') ? 280 : 60;
+
+            ctx.strokeStyle = isLightTheme ? 'rgba(148, 163, 184, 0.35)' : 'rgba(51, 65, 85, 0.45)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (plotH * i) / 4;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + plotW, y);
+                ctx.stroke();
+
+                const labelVal = Math.round(maxVal * (1 - i / 4));
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(labelVal, 6, y + 3);
+            }
+
+            const steps = 32;
+            const hpPoints = [], nmPoints = [];
+            for (let i = 0; i <= steps; i++) {
+                const r = 1000 + ((cfg.maxRPM - 1000) * i) / steps;
+                const pt = calculatePointMetrics(r, 100);
+                const x = padL + (i / steps) * plotW;
+                const yHP = padT + plotH - Math.min(1, pt.hp / maxVal) * plotH;
+                const yNm = padT + plotH - Math.min(1, pt.nm / maxVal) * plotH;
+                hpPoints.push({ x, y: yHP });
+                nmPoints.push({ x, y: yNm });
+            }
+
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            nmPoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            hpPoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+
+            const currRatio = (state.rpm - 1000) / (cfg.maxRPM - 1000);
+            const currX = padL + currRatio * plotW;
+            const currYHP = padT + plotH - Math.min(1, state.hp / maxVal) * plotH;
+            const currYNm = padT + plotH - Math.min(1, state.nm / maxVal) * plotH;
+
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(currX, padT);
+            ctx.lineTo(currX, padT + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(currX, currYHP, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(currX, currYNm, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText('1k', padL, height - 6);
+            ctx.fillText(`${(cfg.maxRPM / 2000).toFixed(1)}k`, padL + plotW * 0.48, height - 6);
+            ctx.fillText(`${(cfg.maxRPM / 1000).toFixed(0)}k RPM`, padL + plotW - 34, height - 6);
+        }
+
+        function animate(timestamp) {
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const dt = (timestamp - state.lastTimestamp) / 1000;
+            state.lastTimestamp = timestamp;
+
+            if (state.isPlaying) {
+                const timeScale = state.slowMotion ? 0.028 : 0.25;
+                const omega = (state.rpm * 2 * Math.PI / 60) * timeScale;
+                state.crankAngle += omega * Math.min(dt, 0.05);
+            }
+
+            drawEngine(state.crankAngle);
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvases();
+            updatePhysics();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
